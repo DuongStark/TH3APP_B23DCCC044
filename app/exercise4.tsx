@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { View, TextInput, Button, FlatList, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useState } from 'react';
+import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 let AsyncStorage: any = {
   getItem: async () => null,
@@ -46,7 +47,7 @@ export default function Exercise4() {
   };
 
   const handleAdd = () => {
-    if (!text) return;
+    if (!text.trim()) return;
     if (editingId) {
       const newTodos = todos.map(t => t.id === editingId ? { ...t, text } : t);
       saveTodos(newTodos);
@@ -75,28 +76,58 @@ export default function Exercise4() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          value={text}
-          onChangeText={setText}
-          placeholder="Nhập công việc"
-        />
-        <Button title={editingId ? "Sửa" : "Thêm"} onPress={handleAdd} />
-      </View>
+      <Text style={styles.headerTitle}>My Tasks</Text>
+      
       <FlatList
         data={todos}
         keyExtractor={item => item.id}
+        contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
-          <View style={styles.item}>
-            <TouchableOpacity onPress={() => handleToggle(item.id)} style={{ flex: 1 }}>
-              <Text style={[styles.text, item.completed && styles.completed]}>{item.text}</Text>
+          <View style={styles.card}>
+            <TouchableOpacity onPress={() => handleToggle(item.id)} style={styles.checkboxContainer}>
+              <Ionicons 
+                name={item.completed ? "checkbox" : "square-outline"} 
+                size={24} 
+                color={item.completed ? "#4CAF50" : "#757575"} 
+              />
             </TouchableOpacity>
-            <Button title="Sửa" onPress={() => handleEdit(item)} />
-            <Button title="Xóa" onPress={() => handleDelete(item.id)} color="red" />
+            
+            <View style={styles.textContainer}>
+              <Text style={[styles.todoText, item.completed && styles.completedText]}>
+                {item.text}
+              </Text>
+            </View>
+
+            <View style={styles.actionsContainer}>
+              <TouchableOpacity onPress={() => handleEdit(item)} style={styles.actionButton}>
+                <Ionicons name="pencil" size={20} color="#2196F3" />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => handleDelete(item.id)} style={styles.actionButton}>
+                <Ionicons name="trash" size={20} color="#F44336" />
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       />
+
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+        style={styles.inputWrapper}
+      >
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            value={text}
+            onChangeText={setText}
+            placeholder="Add a new task..."
+            placeholderTextColor="#999"
+          />
+          <TouchableOpacity onPress={handleAdd} style={styles.addButton}>
+            <Ionicons name={editingId ? "checkmark" : "add"} size={24} color="white" />
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -104,31 +135,94 @@ export default function Exercise4() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: '#F5F5F5',
+    paddingTop: 50,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 20,
+    paddingHorizontal: 20,
+  },
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 100,
+  },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  checkboxContainer: {
+    marginRight: 12,
+  },
+  textContainer: {
+    flex: 1,
+  },
+  todoText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  completedText: {
+    textDecorationLine: 'line-through',
+    color: '#9E9E9E',
+  },
+  actionsContainer: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  actionButton: {
+    padding: 5,
+  },
+  inputWrapper: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent',
   },
   inputContainer: {
     flexDirection: 'row',
-    marginBottom: 16,
+    alignItems: 'center',
+    backgroundColor: 'white',
+    margin: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderRadius: 30,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 10,
   },
   input: {
     flex: 1,
-    borderColor: 'gray',
-    borderWidth: 1,
-    marginRight: 8,
-    paddingHorizontal: 8,
-  },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    gap: 8,
-  },
-  text: {
+    height: 40,
     fontSize: 16,
+    color: '#333',
   },
-  completed: {
-    textDecorationLine: 'line-through',
-    color: 'gray',
+  addButton: {
+    backgroundColor: '#2196F3',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 10,
   },
 });

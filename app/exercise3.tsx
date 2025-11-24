@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, TextInput, Button, Text, Vibration, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Button, StyleSheet, Text, TextInput, Vibration, View } from 'react-native';
 
 export default function Exercise3() {
   const [seconds, setSeconds] = useState('');

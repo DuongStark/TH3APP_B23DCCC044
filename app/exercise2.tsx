@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TextInput, Button, Alert, StyleSheet } from 'react-native';
+import { Alert, Button, StyleSheet, TextInput, View } from 'react-native';
 
 export default function Exercise2() {
   const [username, setUsername] = useState('');
